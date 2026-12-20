@@ -1,0 +1,4 @@
+interface:
+  display_name: "实验对话与追问"
+  short_description: "实验对话与追问 · 请按我指定的实验会话和主题发起双向交流，核实关键设置与结论"
+  default_prompt: "使用 $research-sync，请按我指定的实验会话和主题发起双向交流，核实关键设置与结论。"

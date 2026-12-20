@@ -1,0 +1,4 @@
+interface:
+  display_name: "登记实验会话"
+  short_description: "登记实验会话 · 将当前独立会话登记为本项目的实验 Agent，并准备隔离工作区"
+  default_prompt: "使用 $research-join，将当前独立会话登记为本项目的实验 Agent，并准备隔离工作区。"

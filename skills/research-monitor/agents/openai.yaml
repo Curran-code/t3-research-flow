@@ -1,0 +1,4 @@
+interface:
+  display_name: "实验监控面板"
+  short_description: "实验监控面板 · 在 T3 Code 对话内展示当前实验进度和确需我处理的问题"
+  default_prompt: "使用 $research-monitor，在 T3 Code 对话内打开实时实验监控面板。"

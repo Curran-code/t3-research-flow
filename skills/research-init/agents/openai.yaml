@@ -1,0 +1,4 @@
+interface:
+  display_name: "初始化科研项目"
+  short_description: "初始化科研项目 · 在当前论文项目初始化工作流，由当前对话担任研究主 Agent"
+  default_prompt: "使用 $research-init，在当前论文项目初始化工作流，由当前对话担任研究主 Agent。"

@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>实验监控</title>
+<style>
+:root{color-scheme:light dark;--ink:var(--foreground,var(--color-text-primary,#18283a));--sub:var(--muted-foreground,var(--color-text-secondary,#58687b));--edge:var(--border,var(--color-border-tertiary,#dbe2e9));--slab:var(--card,var(--color-background-primary,#fff));--soft:var(--secondary,var(--color-background-secondary,#f2f5f8));--blue:#1564d3;--green:#087e65;--amber:#af560d;--red:#c34239;--round:var(--radius,12px);--mono:var(--font-mono,ui-monospace,SFMono-Regular,Consolas,monospace)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--ink:var(--foreground,#edf2f8);--sub:var(--muted-foreground,#a2b0be);--edge:var(--border,#394553);--slab:var(--card,#202933);--soft:var(--secondary,#293341);--blue:#73b0ff;--green:#52cfac;--red:#ff998b;--amber:#ffbb6c}}
+:root[data-theme=dark]{--ink:var(--foreground,#edf2f8);--sub:var(--muted-foreground,#a2b0be);--edge:var(--border,#394553);--slab:var(--card,#202933);--soft:var(--secondary,#293341);--blue:#73b0ff;--green:#52cfac;--red:#ff998b;--amber:#ffbb6c}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);font:14px/1.5 var(--font-sans,system-ui,"PingFang SC","Microsoft YaHei",sans-serif);font-variant-numeric:tabular-nums}
+[hidden]{display:none!important}main{padding:8px 1px 6px;overflow-wrap:anywhere}button,input{font:inherit;color:inherit}button{border:0;background:transparent;cursor:pointer;padding:0}button:disabled{opacity:.5;cursor:default}button:hover:not(:disabled){color:var(--blue)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--blue);outline-offset:1px}svg{fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none;display:block}
+header,footer,.line,.bar,.search,.buttons,.control,.label,.stats button,.tag,.rowtitle,.meta,.footnote,.tall,.cta{display:flex;align-items:center}
+header,footer,.bar,.line,.rowtitle{justify-content:space-between;gap:10px}.label,.meta,.buttons,.tag,.cta,.footnote,.tall{gap:7px}.label{min-width:0;gap:11px}
+header{flex-wrap:wrap;margin-bottom:17px}.logo{color:var(--blue);background:color-mix(in srgb,var(--blue) 10%,transparent);padding:9px;border-radius:12px}
+h1,h2,h3,p{margin:0}h1{font-size:20px;letter-spacing:-.45px;line-height:1.3}h1 small{color:var(--sub);font-size:13px;letter-spacing:0;font-weight:500;margin-left:9px}h2{font-weight:620;font-size:15px}h3{font-size:16px;font-weight:620}
+.small,footer,.meta,.footnote{font-size:12px;color:var(--sub)}.buttons{margin-left:auto;gap:5px}.control{width:31px;height:31px;border:1px solid var(--edge);justify-content:center;border-radius:9px}.control:hover,.toggle:hover{background:var(--soft)}
+.tag{color:var(--tone,var(--sub));font-size:12px;font-weight:570;white-space:nowrap}#connection{border-radius:16px;background:color-mix(in srgb,currentColor 8%,transparent);padding:5px 10px;margin-right:5px}
+.dot{width:7px;height:7px;border-radius:50%;background:currentColor;display:inline-block;flex:none}.good{--tone:var(--green)}.warn{--tone:var(--amber)}.alert{--tone:var(--red)}.blue{--tone:var(--blue)}
+.good .dot{box-shadow:0 0 0 3px color-mix(in srgb,var(--green) 13%,transparent)}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+.stats button{display:block;text-align:left;background:color-mix(in srgb,var(--slab) 89%,transparent);padding:12px 14px 11px;border-radius:var(--round);border:1px solid var(--edge);color:var(--sub);transition:background .16s,border-color .16s}
+.stats button[aria-pressed=true]{border-color:color-mix(in srgb,var(--tone,var(--blue)) 57%,var(--edge));background:color-mix(in srgb,var(--tone,var(--blue)) 6%,transparent)}
+.stats b{display:block;margin-top:5px;font:600 26px/1.15 var(--font-sans,system-ui,sans-serif);color:var(--ink);font-variant-numeric:tabular-nums}.stats .line{font-size:12px}.stats svg{color:var(--tone,var(--sub))}
+.stats button[data-filter=needs_user]:not(.on) svg{color:var(--sub)}.stats .on b{color:var(--red)}
+.bar{margin:20px 0 10px;flex-wrap:wrap}#count{font:12px var(--mono);color:var(--sub);margin-left:7px}
+.search{cursor:text;font-size:12px;color:var(--sub);gap:7px;border:1px solid var(--edge);border-radius:8px;padding:6px 10px;width:201px}
+.search:focus-within{border-color:var(--blue);box-shadow:0 0 0 2px color-mix(in srgb,var(--blue) 15%,transparent)}.search input{min-width:0;flex:1;background:transparent;border:0;outline:none;color:var(--ink);padding:0}
+#magnify{pointer-events:none}
+#empty,#start{padding:22px 14px;border:1px dashed var(--edge);border-radius:var(--round);text-align:center}
+#empty p,#start p{font-size:13px;color:var(--sub);margin:6px auto 0}
+.orbit{display:block;color:var(--blue);margin:0 auto 10px}
+.cta{margin:14px auto 0;justify-content:center;max-width:430px;padding:6px 9px 6px 13px;text-align:left;border-radius:10px;background:var(--soft);width:fit-content;gap:10px}
+#phrase{font-size:13px;user-select:all}.cta button,.toggle{display:flex;gap:6px;align-items:center;color:var(--blue);border-radius:6px;padding:5px 7px;font-weight:550;font-size:12px;white-space:nowrap}.cta button{background:var(--slab)}
+#notice{padding:10px 12px;margin:0 0 13px;background:color-mix(in srgb,var(--amber) 9%,transparent);color:var(--amber);font-size:13px;border-radius:10px}
+#nohits{text-align:center;padding:25px 0;color:var(--sub)}#reset{margin-left:8px;color:var(--blue)}
+#list{display:grid;gap:9px}.item{--tone:var(--sub);--accent:var(--tone);border-radius:var(--round);border:1px solid var(--edge);overflow:hidden}
+.item[data-status=running]{--tone:var(--blue)}.item[data-status=completed]{--tone:var(--green)}
+.item[data-status=review],.item[data-status=investigating]{--tone:var(--amber)}.item[data-status=needs_user]{--tone:var(--red);border-color:color-mix(in srgb,var(--red) 46%,var(--edge));background:color-mix(in srgb,var(--red) 4%,transparent)}
+.row{padding:13px 15px;width:100%;text-align:left;display:block}.row:hover:not(:disabled){color:var(--ink);background:color-mix(in srgb,var(--sub) 4%,transparent)}.row:focus-visible{outline-offset:-3px}
+.title{display:flex;align-items:center;gap:9px;text-align:left;min-width:0;font-weight:600;font-size:14px}.id{color:var(--sub);font:12px var(--mono);background:var(--soft);padding:3px 6px;border-radius:5px;flex:none}
+.meta{gap:4px 12px;flex-wrap:wrap;margin-top:7px}.meta span{display:inline-flex;align-items:center;gap:4px}.meta .time{margin-left:auto}.tag .chev{color:var(--sub);margin-left:5px;transition:transform .12s}
+[aria-expanded=true] .chev{transform:rotate(180deg)}
+.progress{margin-top:10px;display:flex;gap:10px;align-items:center}.track{height:5px;flex:1;background:var(--edge);border-radius:5px;overflow:hidden}.fill{display:block;height:5px;background:var(--tone);border-radius:inherit;transition:width .35s}.pct{font:12px var(--mono);color:var(--tone)}
+.detail{margin:0 15px 13px;padding-top:11px;border-top:1px solid var(--edge);font-size:13px;line-height:1.7}.detail p{margin:4px 0;white-space:pre-wrap}.detail dl{display:grid;grid-template-columns:auto 1fr;gap:5px 14px;margin:0}.detail dt{color:var(--sub)}.detail dd{margin:0}
+.metrics{display:flex;gap:7px;flex-wrap:wrap;margin:7px 0}.metrics span{background:var(--soft);color:var(--sub);padding:5px 9px;border-radius:7px;font:12px var(--mono)}.metrics b{color:var(--ink)}
+footer{flex-wrap:wrap;margin-top:13px;font-size:11.5px;gap:5px}.footnote{font-size:inherit;gap:5px;flex-wrap:wrap}#updated{font-variant-numeric:tabular-nums}#rule{color:var(--sub);font-size:12px;margin:0 0 10px}
+@media(max-width:520px){.stats{gap:6px}.stats button{padding:10px 8px}.stats .line{gap:3px;font-size:11px}.stats b{font-size:22px}.stats svg{width:14px}.label{gap:7px}.logo{padding:6px}.logo svg{width:21px;height:21px}h1{font-size:17px}h1 small{display:block;margin:0;font-size:11px}.buttons{gap:4px}#connection{padding:5px 8px;margin-right:1px}.bar{margin-top:16px}.search{width:160px}.row{padding:12px 10px}.detail{margin:0 10px 12px}.id{padding:3px 4px}.title,.tag{gap:5px}.tag .chev{margin:0}.meta{gap:4px 8px}.meta .time{margin-left:0}.cta{padding:6px 7px}.cta button{padding:5px}.cta #phrase{font-size:12px}}
+@media(max-width:385px){.stats svg{display:none}.stats .line{display:block}.search{width:145px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head>
+<body><main>
+<header><div class="label"><div class="logo"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M2 12h4l3.5-9 5 18 3.5-9h4"/></svg></div><h1><span id="name">研究项目</span><small>实验监控</small></h1></div>
+<div class="buttons"><span id="connection" class="tag"><i class="dot"></i><span id="status">连接中</span></span><button class="control" id="pause" aria-label="暂停更新" title="暂停更新"></button><button class="control" id="refresh" aria-label="立即刷新" title="立即刷新"></button></div></header>
+<section class="stats" id="filters" aria-label="按状态筛选"></section>
+<div id="notice" role="status" hidden></div>
+<div class="bar"><h2>实验列表<span id="count"></span></h2><label class="search" for="query"><span id="magnify" aria-hidden="true"></span><input type="search" id="query" aria-label="搜索实验" placeholder="搜名称、编号、GPU"></label></div>
+<section id="start"><p>正在读取项目的实验状态…</p></section>
+<section id="empty" hidden>
+<svg class="orbit" width="100" height="56" viewBox="0 0 100 56" aria-hidden="true"><g opacity=".28" stroke-dasharray="3 5"><path d="M4 28h18m56 0h18"/><circle cx="50" cy="28" r="26"/></g><circle cx="50" cy="28" r="19" stroke="none" fill="currentColor" opacity=".08"/><path d="M43 16h14m-11 0v9l-7 12q-1 3 2 3h18q3 0 2-3l-7-12v-9M43 31h14"/><circle cx="49" cy="35" r="1"/><circle cx="73" cy="14" r="3" fill="currentColor" stroke="none"/></svg>
+<h3>等待第一个实验</h3><p id="emptyhint">在本项目新建对话，发送下面的指令。登记后会自动出现在这里。</p>
+<p id="searchhint" hidden>新实验登记后，会按你输入的关键词自动筛选。</p>
+<div class="cta"><span id="phrase" tabindex="0">你是这个项目的实验 Agent，负责复现基线。</span><button id="copy">复制指令</button></div>
+</section>
+<div id="list"></div>
+<div id="nohits" hidden>未找到匹配的实验<button id="reset">清除筛选</button></div>
+<footer><span class="footnote"><span id="timer"></span><span id="freq">每 2 秒更新</span></span><span id="updated">尚未读取</span></footer>
+</main><script id="boot" type="application/json">{"mode":"live"}</script>
+<script>
+"use strict";
+(() => {
+const $ = id => document.getElementById(id), boot=JSON.parse($("boot").textContent);
+const live=boot.mode==="live", demo=boot.mode==="demo";
+const paths={
+ pause:'M8 5v14M16 5v14',play:'M7 5l12 7-12 7z',
+ refresh:'M20 4v6h-6M4 20v-6h6M20 10a8.25 8.25 0 0 0-15.3-2M4 14a8.25 8.25 0 0 0 15.3 2',
+ search:'M17 17l4 4M18 10.5A7.5 7.5 0 1 1 3 10.5a7.5 7.5 0 1 1 15 0',
+ box:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
+ wave:'M2 12h4l3.5-9 5 18 3.5-9h4', check:'M21 12a9 9 0 1 1-4-7.5M8 11l4 4L21 5',
+ bell:'M18 9a6 6 0 0 0-12 0c0 4-1 5-2 7v1h16v-1c-1-2-2-3-2-7M10 20q2 2 4 0',
+ gpu:'M5 5h14v14H5zM9 9h6v6H9zM9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3',
+ clock:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 6v6l4 2',
+ down:'M6 9l6 6 6-6',copy:'M9 9h12v12H9zM15 5V3H3v12h2',
+};
+function icon(key,n=16,cls=""){
+ return '<svg class="'+cls+'" width="'+n+'" height="'+n+'" viewBox="0 0 24 24" aria-hidden="true"><path d="'+paths[key]+'"/></svg>';
+}
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const states={needs_user:"等你处理",running:"运行中",investigating:"自主排查",review:"整理结果",ready:"待启动",paused:"已暂停",completed:"已完成",unknown:"未知"};
+const filters=[["all","全部实验","box",""],["running","运行中","wave","blue"],["completed","已完成","check","good"],["needs_user","等你处理","bell","alert"]];
+const pct=n=>Number.isFinite(n)?Math.max(0,Math.min(100,Math.round(n*10)/10)):null;
+function duration(n){
+ if(!Number.isFinite(n))return "";
+ const pad=a=>String(Math.floor(a)).padStart(2,"0");
+ return pad(n/3600)+":"+pad(n%3600/60)+":"+pad(n%60);
+}
+function ts(s){const d=new Date(s);return isNaN(+d)?"—":d.toISOString().slice(11,19)+" UTC"}
+let board=null, filter="all", paused=false, killed=false, timer, waiting=false, failures=0;
+const expanded=new Map(), elements=new Map();
+$("refresh").innerHTML=icon("refresh");
+$("timer").innerHTML=icon("clock",14);
+$("magnify").innerHTML=icon("search",15);
+$("copy").insertAdjacentHTML("afterbegin",icon("copy",14));
+$("filters").innerHTML=filters.map(([id,l,k,c])=>'<button class="'+c+'" data-filter="'+id+'" aria-pressed="'+(id==="all")+'"><span class="line">'+l+icon(k,17)+'</span><b>—</b></button>').join("");
+function badge(text,style){
+ $("connection").className="tag "+style;$("status").textContent=text;
+}
+function syncControls(){
+ $("pause").innerHTML=icon(paused?"play":"pause");
+ $("pause").title=paused?"继续更新":"暂停更新";$("pause").setAttribute("aria-label",$("pause").title);
+ $("freq").textContent=paused?"已暂停自动更新":demo?"演示数据 · 不连接项目":live?"每 2 秒读取一次":"快照 · 打开实时监控可持续更新";
+}
+function rowHtml(m,open) {
+ const run=pct(m.run_progress), n=pct(m.progress);
+ const labels=[];
+ if(m.gpu!=null && m.gpu!=="")labels.push(icon("gpu",14)+(m.gpu==="cpu"?"CPU":"GPU "+esc(m.gpu)));
+ if(m.run)labels.push(esc(m.run));
+ if(m.total)labels.push("整组 "+esc(m.done)+" / "+esc(m.total)+" 次");
+ if(Number.isFinite(m.elapsed_seconds))labels.push(icon("clock",13)+duration(m.elapsed_seconds));
+ const progress=n!=null?'<div class="progress" title="整组进度"><div class="track"><i class="fill" style="width:'+n+'%"></i></div><span class="pct">'+n+'%</span></div>':"";
+ const help=m.status==="needs_user" && m.help ? "<dl>"+[["issue","问题"],["tried","已排查"],["decision","需要你"]].map(([field,key])=>"<dt>"+key+"</dt><dd>"+esc(m.help[field]||"请查看实验对话")+"</dd>").join("")+"</dl>":"";
+ const metrics=Object.entries(m.metrics||{}).filter(x=>Number.isFinite(x[1])).slice(0,6);
+ const values=metrics.length?'<div class="metrics">'+metrics.map(([k,v])=>'<span>'+esc(k)+' <b>'+Number(v.toPrecision(6))+'</b></span>').join("")+'</div>':'';
+ const extra=run==null && m.status==="running"?"本次运行暂未上报百分比":run==null?"":"本次运行 "+run+"%";
+ const detail=[extra,m.policy==="hold" && m.batch_state==="open"?"等你指令后汇报":"","最近变动 "+ts(m.updated)].filter(Boolean).join(" · ");
+ return '<button class="row" aria-expanded="'+open+'"><span class="rowtitle"><span class="title"><span class="id">'+esc(m.id)+'</span>'+esc(m.title)+'</span><span class="tag"><i class="dot"></i>'+states[m.status]+icon("down",14,"chev")+'</span></span>'+
+ (labels.length?'<span class="meta">'+labels.map(v=>'<span>'+v+'</span>').join("")+'</span>':'')+progress+'</button>'+
+ '<div class="detail" '+(open?'':'hidden')+'>'+help+(m.summary?'<p>'+esc(m.summary)+'</p>':'')+values+'<div class="small">'+esc(detail)+'</div></div>';
+}
+function render(){
+ if(!board)return;
+ const rows=board.experiments, query=$("query").value.toLowerCase().trim();
+ // Keep a GPU number bound to its device, even if the experiment ID contains the same digits.
+ const terms=query.replace(/\bgpu\s*[:：]?\s*(\d+(?:,\d+)*)/g,(_,ids)=>
+   ids.split(",").map(id=>"gpu"+id).join(" ")).split(/\s+/);
+ $("name").textContent=board.project;
+ $("start").hidden=true;$("empty").hidden=rows.length>0;
+ $("emptyhint").hidden=live && !!query;
+ $("searchhint").hidden=!live || !query;
+ document.querySelectorAll("[data-filter]").forEach(btn=>{
+  const id=btn.dataset.filter,num=id==="all"?rows.length:rows.filter(x=>x.status===id).length;
+  btn.querySelector("b").textContent=num;btn.classList.toggle("on",id==="needs_user"&&num>0);
+  btn.setAttribute("aria-pressed",id===filter);
+ });
+ const order=Object.keys(states);
+ const current=new Set(), list=$("list"); let visible=0,pos=0;
+ for(const m of rows.slice().sort((a,b)=>order.indexOf(a.status)-order.indexOf(b.status))){
+  const state=Object.hasOwn(states,m.status)?m.status:"unknown";
+  let el=elements.get(m.id);
+  if(!el){
+    el=document.createElement("article");el.className="item";elements.set(m.id,el);
+    el.addEventListener("click",ev=>{if(ev.target.closest("button.row")){
+      expanded.set(m.id,!expanded.get(m.id));render();
+    }});
+  }
+  current.add(m.id);
+  if(!expanded.has(m.id)||state==="needs_user" && el.dataset.status!==state)expanded.set(m.id,state==="needs_user");
+  el.dataset.status=state;
+  const device=String(m.gpu??"");
+  const cards=device && device!=="cpu"?device.split(","):[];
+  const s=[m.title,m.id,m.run,states[state],m.summary,cards.length?"gpu "+device:device,...Object.keys(m.metrics||{})].join(" ").toLowerCase();
+  el.hidden=(filter!=="all" && state!==filter)||!terms.every(k=>/^gpu\d+$/.test(k)?cards.includes(k.slice(3)):s.includes(k));
+  if(!el.hidden)visible++;
+  const html=rowHtml({...m,status:state},expanded.get(m.id));
+  if(el.lastHTML!==html){
+    const focus=el.contains(document.activeElement);
+    el.innerHTML=html;el.lastHTML=html;
+    if(focus)el.querySelector(".row").focus({preventScroll:true});
+  }
+  if(list.children[pos]!==el)list.insertBefore(el,list.children[pos]||null);
+  pos++;
+ }
+ for(const [id,el] of elements)if(!current.has(id)){el.remove();elements.delete(id);expanded.delete(id);}
+ $("nohits").hidden=!rows.length||visible>0;
+ $("count").textContent=visible===rows.length?visible:visible+" / "+rows.length;
+ $("updated").textContent="最近读取 "+ts(board.updated);
+ if(live)height();
+}
+function accept(frame,fromRead){
+ if(!frame?.ok || !Array.isArray(frame.board?.experiments))throw Error("read failed");
+ board=frame.board;render();
+ if(fromRead){
+   failures=0;$("notice").hidden=true;
+   badge(paused?"已暂停":demo?"演示中":"实时更新",paused?"warn":demo?"blue":"good");
+   if(live)height();
+ }
+}
+$("filters").onclick=e=>{const btn=e.target.closest("button[data-filter]");if(btn){filter=btn.dataset.filter;render()}};
+$("reset").onclick=()=>{filter="all";$("query").value="";render();$("query").focus()};
+$("query").oninput=render;
+$("copy").onclick=async()=>{
+ const p=$("phrase"),btn=$("copy");
+ try{await navigator.clipboard.writeText(p.textContent);btn.textContent="已复制";}
+ catch{
+   const r=document.createRange();r.selectNodeContents(p);const s=getSelection();s.removeAllRanges();s.addRange(r);
+   btn.textContent="已选中，请复制";
+ }
+ setTimeout(()=>{btn.innerHTML=icon("copy",14)+"复制指令"},2000);
+};
+
+let serial=0, connected=false, reportedHeight=0;
+const pending=new Map();
+const post=msg=>{if(live&&!killed)parent.postMessage({jsonrpc:"2.0",...msg},"*")};
+function request(method,params){
+ return new Promise((resolve,reject)=>{
+   const id=++serial;
+   const until=setTimeout(()=>{pending.delete(id);reject(Error("timeout"))},6500);
+   pending.set(id,{resolve,reject,until});
+   post({id,method,params});
+ });
+}
+function height(){
+ const h=Math.ceil(document.querySelector("main").getBoundingClientRect().height)+2;
+ if(connected && h!==reportedHeight){
+    post({method:"ui/notifications/size-changed",params:{height:h}});
+    reportedHeight=h;
+ }
+}
+function stop(){
+ killed=true;clearTimeout(timer);
+ for(const p of pending.values()){clearTimeout(p.until);p.reject(Error("closed"))}
+ pending.clear();
+}
+function theme(t){
+ if(t==="dark" || t==="light"){
+  document.documentElement.dataset.theme=t;document.documentElement.style.colorScheme=t;
+ }
+}
+function message(e){
+ if(e.source!==window.parent||killed||!live)return;
+ const m=e.data;
+ if(m?.jsonrpc!=="2.0")return;
+ if(m.method==="ui/resource-teardown"){
+   post({id:m.id,result:{}});stop();return;
+ }
+ if(m.method==="ui/notifications/host-context-changed"){theme(m.params?.theme);return}
+ if(m.method==="ui/notifications/tool-result" && !board){
+   const frame=m.params?._meta?.initial;
+   if(frame?.ok)accept(frame,false);
+   return;
+ }
+ const r=pending.get(m.id);
+ if(!r||m.method)return;
+ pending.delete(m.id);clearTimeout(r.until);
+ if(m.error)r.reject(Error("host"));else r.resolve(m.result);
+}
+let ticks=-1;
+function example(){
+ const frame=JSON.parse(JSON.stringify(boot.board));
+ frame.updated=new Date().toISOString();
+ ticks++;
+ for(const row of frame.experiments){
+    if(row.status!=="running")continue;
+    const step=(ticks+(row.id==="E002"?19:7))%30;
+    row.run_progress=Math.round(step*100/30);
+    row.progress=Math.round((row.done+step/30)*1000/row.total)/10;
+    row.elapsed_seconds=(row.id==="E002"?1030:262)+ticks*2;
+    row.metrics={loss:Number((0.573-0.008*step).toFixed(3))};
+    row.updated=frame.updated;
+ }
+ return {ok:true,board:frame};
+}
+function schedule(){
+ clearTimeout(timer);
+ if(killed||paused||document.hidden)return;
+ timer=setTimeout(()=>refresh(false),failures?Math.min(15000,2000*2**Math.min(failures,3)):2000);
+}
+async function refresh(force){
+ if(killed||waiting||(!force&&(paused||document.hidden)))return;
+ clearTimeout(timer);waiting=true;$("refresh").disabled=true;
+ try{
+   if(demo)accept(example(),true);
+   else {
+     if(!connected){
+       const init=await request("ui/initialize",{protocolVersion:"2026-01-26",
+        appInfo:{name:"research_live",version:"2.0.0"},appCapabilities:{availableDisplayModes:["inline","fullscreen"]}});
+       if(killed)return;
+       connected=true;theme(init?.hostContext?.theme);
+       post({method:"ui/notifications/initialized",params:{}});height();
+     }
+     const result=await request("resources/read",{uri:"research-flow://current/board.json"});
+     const payload=result.contents?.find(c=>c.uri==="research-flow://current/board.json");
+     if(killed||paused&&!force)return;
+     accept(JSON.parse(payload.text),true);
+   }
+ }catch{
+   if(killed)return;
+   failures++;
+   if(!paused){
+     badge("连接中断","warn");
+     $("notice").hidden=false;
+     $("notice").textContent=(board?"保留最近一次数据。":"未能读取项目。")+
+        (failures<3?"正在重试。":"正在重试。若会话已停止，请重新打开实时面板。");
+     if(!board)$("start").hidden=true;
+     $("freq").textContent="等待重新连接";
+     if(live)height();
+   }
+ }finally{
+   waiting=false;$("refresh").disabled=false;
+   if(!failures&&!killed)syncControls();
+   schedule();
+ }
+}
+$("refresh").onclick=()=>refresh(true);
+$("pause").onclick=()=>{
+ paused=!paused;syncControls();clearTimeout(timer);
+ if(paused)badge("已暂停","warn");else{badge("更新中","");refresh(true)}
+};
+syncControls();
+if(live||demo){
+ if(live){
+  window.addEventListener("message",message);
+  new ResizeObserver(height).observe(document.querySelector("main"));
+ }
+ window.addEventListener("pagehide",ev=>{if(!ev.persisted)stop()});
+ document.addEventListener("visibilitychange",()=>{if(document.hidden)clearTimeout(timer);else if(!paused)refresh(true)});
+ refresh(true);
+}else{
+ $("refresh").hidden=true;$("pause").hidden=true;badge("快照","");
+ $("emptyhint").textContent="在本项目新建对话并发送下面的指令。需要自动更新时，请打开实时面板。";
+ accept({ok:true,board:boot.board},false);
+}
+})();
+</script></body></html>

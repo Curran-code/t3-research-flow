@@ -1,0 +1,4 @@
+interface:
+  display_name: "提交实验报告"
+  short_description: "提交实验报告 · 将本组已完成的实验设置、证据和结论汇报给研究主 Agent"
+  default_prompt: "使用 $research-report，将本组已完成的实验设置、证据和结论汇报给研究主 Agent。"

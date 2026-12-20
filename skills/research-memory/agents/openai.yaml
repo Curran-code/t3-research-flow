@@ -1,0 +1,4 @@
+interface:
+  display_name: "查询研究记忆"
+  short_description: "查询研究记忆 · 仅查看当前论文项目的研究目标、整体架构和进展摘要"
+  default_prompt: "使用 $research-memory，仅查看当前论文项目的研究目标、整体架构和进展摘要。"

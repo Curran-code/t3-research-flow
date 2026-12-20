@@ -1,0 +1,4 @@
+interface:
+  display_name: "新建实验会话"
+  short_description: "新建实验会话 · 由研究主 Agent 按我指定的实验主题创建一个独立的实验会话"
+  default_prompt: "使用 $research-new，由研究主 Agent 按我指定的实验主题创建一个独立的实验会话。"

@@ -1,0 +1,4 @@
+interface:
+  display_name: "运行与排查实验"
+  short_description: "运行与排查实验 · 检查我负责的实验批次、进程和运行记录，按本次要求执行"
+  default_prompt: "使用 $research-run，检查我负责的实验批次、进程和运行记录，按本次要求执行。"
